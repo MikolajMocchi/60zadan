@@ -1,0 +1,267 @@
+-- ZADANIE 1 
+SELECT nazwa, cena_netto 
+from produkty 
+WHERE aktywny = 1 
+AND cena_netto > 1000 
+GROUP BY id_produktu ORDER BY cena_netto DESC;
+
+-- ZADANIE 2 
+SELECT nazwa, marka, cena_netto 
+FROM produkty 
+GROUP BY id_produktu ORDER BY cena_netto DESC LIMIT 10;
+
+-- ZADANIE 3 
+SELECT imie, nazwisko, miasto, data_urodzenia 
+FROM klienci 
+WHERE miasto = "Lublin" OR miasto = "Kraków" AND data_urodzenia > "1990-01-01" 
+ORDER BY nazwisko ASC , imie ASC;
+
+-- ZADANIE 4 
+SELECT imie, nazwisko, miasto, email 
+FROM klienci 
+WHERE telefon IS NULL ORDER BY miasto ASC, nazwisko ASC;
+
+-- ZADANIE 5 
+SELECT marka 
+FROM produkty 
+WHERE marka = "Sony" OR marka = "JBL" OR marka = "Bose" AND cena_netto 
+BETWEEN 299 AND 1501 ORDER BY marka ASC, cena_netto DESC;
+
+-- ZADANIE 6 
+SELECT id_zamowienia, data_zamowienia, metoda_platnosci 
+FROM zamowienia 
+WHERE status = "Anulowane" AND data_zamowienia > "2025-01-01" ORDER BY data_zamowienia DESC;
+
+-- ZADANIE 7 
+SELECT DISTINCT miasto FROM klienci ORDER BY miasto ASC;
+
+-- ZADANIE 8 
+SELECT kod_produktu, nazwa, data_dodania 
+FROM produkty 
+WHERE stan_magazynowy = 0 AND aktywny = 1;
+
+-- ZADANIE 9 
+SELECT imie, UPPER(NAZWISKO) 
+FROM klienci ORDER BY id_klienta ASC LIMIT 20;
+
+-- ZADANIE 10 
+SELECT nazwa 
+FROM produkty 
+WHERE CHAR_LENGTH(nazwa) > 25;
+
+-- ZADANIE 11 
+SELECT imie,nazwisko,LOWER(CONCAT(LEFT(imie, 1), nazwisko)) AS login 
+FROM klienci 
+ORDER BY id_klienta ASC LIMIT 15;
+
+-- ZADANIE 12 
+SELECT id_klienta, SUBSTRING_INDEX(email, "@", -1) as email , COUNT(*) 
+FROM klienci GROUP by SUBSTRING_INDEX(email, "@", -1);
+
+-- ZADANIE 13 
+SELECT id_produktu, kod_produktu , SUBSTRING_INDEX(kod_produktu, "-", 1)FROM produkty;
+-- ZADANIE 14
+SELECT id_produktu, nazwa,
+REPLACE(LOWER(nazwa), ' ', '-') AS slug
+FROM produkty
+ORDER BY id_produktu
+LIMIT 10;
+
+-- ZADANIE 15
+SELECT id_zamowienia, data_zamowienia, uwagi
+FROM zamowienia
+WHERE uwagi LIKE '%faktur%';
+
+-- ZADANIE 16
+SELECT LPAD(id_klienta, 6, '0') AS numer_klienta,
+imie, nazwisko
+FROM klienci
+WHERE id_klienta BETWEEN 1 AND 12;
+
+-- ZADANIE 17
+SELECT id_klienta,
+CONCAT(UPPER(LEFT(imie, 1)), '.', UPPER(LEFT(nazwisko, 1)), '.') AS inicjaly,
+UPPER(LEFT(miasto, 3)) AS miasto
+FROM klienci
+WHERE id_klienta BETWEEN 1 AND 10;
+
+-- ZADANIE 18
+SELECT imie, nazwisko,
+CONCAT_WS(', ', kod_pocztowy, miasto) AS adres
+FROM klienci
+WHERE nazwisko LIKE '%ska'
+AND miasto = 'Warszawa';
+
+-- ZADANIE 19
+SELECT nazwa, cena_netto,
+ROUND(cena_netto * 1.23, 2) AS cena_brutto,
+ROUND(cena_netto * 0.23, 2) AS VAT
+FROM produkty
+ORDER BY cena_netto
+LIMIT 15;
+
+-- ZADANIE 20
+SELECT nazwa,
+CEIL(cena_netto * 1.23) AS cena_brutto_ceil,
+FLOOR(cena_netto * 1.23) AS cena_brutto_floor
+FROM produkty
+ORDER BY cena_netto DESC
+LIMIT 15;
+
+-- ZADANIE 21
+SELECT id_pozycji, id_zamowienia, ilosc,
+cena_jednostkowa, rabat_proc,
+ROUND(ilosc * cena_jednostkowa * (1 - rabat_proc / 100), 2) AS wartosc_po_rabacie
+FROM pozycje_zamowien
+WHERE id_zamowienia = 100;
+
+-- ZADANIE 22
+SELECT pz.id_pozycji, p.nazwa,
+pz.cena_jednostkowa, p.cena_netto,
+ABS(pz.cena_jednostkowa - p.cena_netto) AS roznica
+FROM pozycje_zamowien pz
+JOIN produkty p ON p.id_produktu = pz.id_produktu
+ORDER BY roznica DESC
+LIMIT 10;
+
+-- ZADANIE 23
+SELECT nazwa,
+ROUND(cena_netto * 1.23 / 12, 2) AS rata_miesieczna
+FROM produkty
+WHERE cena_netto > 1000
+ORDER BY rata_miesieczna DESC;
+
+-- ZADANIE 24
+SELECT imie, nazwisko, pensja,
+pensja * 12 AS pensja_roczna,
+ROUND(pensja * 1.07) AS pensja_po_podwyzce,
+MOD(pensja, 1000) AS reszta
+FROM pracownicy;
+
+-- ZADANIE 25
+SELECT nazwa,
+ROUND(SQRT(cena_netto), 2) AS pierwiastek,
+POWER(cena_netto, 2) AS cena_do_kwadratu
+FROM produkty
+WHERE id_kategorii = 15;
+
+-- ZADANIE 26
+SELECT id_pozycji, id_zamowienia, ilosc,
+cena_jednostkowa, rabat_proc,
+ROUND(ilosc * cena_jednostkowa * rabat_proc / 100, 2) AS kwota_rabatu
+FROM pozycje_zamowien
+WHERE id_zamowienia BETWEEN 1 AND 200
+AND rabat_proc > 0
+ORDER BY kwota_rabatu DESC
+LIMIT 15;
+
+-- ZADANIE 27
+SELECT YEAR(data_zamowienia) AS rok,
+COUNT(*) AS liczba_zamowien
+FROM zamowienia
+GROUP BY YEAR(data_zamowienia)
+ORDER BY rok;
+
+-- ZADANIE 28
+SELECT imie, nazwisko, data_urodzenia,
+TIMESTAMPDIFF(YEAR, data_urodzenia, '2026-11-23') AS wiek
+FROM klienci
+WHERE TIMESTAMPDIFF(YEAR, data_urodzenia, '2026-11-23') > 65
+ORDER BY wiek DESC;
+
+-- ZADANIE 29
+SELECT metoda_platnosci,
+ROUND(AVG(DATEDIFF(data_wysylki, data_zamowienia)), 2) AS sredni_czas_wysylki
+FROM zamowienia
+WHERE data_wysylki IS NOT NULL
+GROUP BY metoda_platnosci;
+
+-- ZADANIE 30
+SELECT id_zamowienia,
+DATE_FORMAT(data_zamowienia, '%d.%m.%Y %H:%i') AS data_sformatowana,
+status
+FROM zamowienia
+WHERE data_zamowienia >= '2026-11-01'
+AND data_zamowienia < '2026-12-01'
+ORDER BY data_zamowienia;
+
+-- ZADANIE 31
+SELECT
+ELT(WEEKDAY(data_zamowienia) + 1,
+'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek',
+'Piątek', 'Sobota', 'Niedziela') AS dzien_tygodnia,
+COUNT(*) AS liczba_zamowien
+FROM zamowienia
+GROUP BY WEEKDAY(data_zamowienia)
+ORDER BY WEEKDAY(data_zamowienia);
+
+-- ZADANIE 32
+SELECT COUNT(*) AS liczba_zamowien
+FROM zamowienia
+WHERE WEEKDAY(data_zamowienia) IN (5, 6)
+AND TIME(data_zamowienia) > '20:00:00';
+
+-- ZADANIE 33
+SELECT id_zamowienia, data_dostarczenia,
+DATE_ADD(data_dostarczenia, INTERVAL 14 DAY) AS termin_zwrotu
+FROM zamowienia
+WHERE data_dostarczenia >= '2026-10-01'
+AND data_dostarczenia < '2026-11-01';
+
+-- ZADANIE 34
+SELECT YEAR(data_zamowienia) AS rok,
+QUARTER(data_zamowienia) AS kwartal,
+COUNT(*) AS liczba_zamowien
+FROM zamowienia
+GROUP BY YEAR(data_zamowienia), QUARTER(data_zamowienia)
+ORDER BY rok, kwartal;
+
+-- ZADANIE 35
+SELECT id_klienta, imie, nazwisko, data_rejestracji
+FROM klienci
+WHERE DAY(data_rejestracji) = DAY(LAST_DAY(data_rejestracji));
+
+-- ZADANIE 36
+SELECT id_zamowienia, status, data_zamowienia,
+TIMESTAMPDIFF(HOUR, data_zamowienia, '2026-11-23 12:00:00') AS godziny_oczekiwania
+FROM zamowienia
+WHERE status IN ('nowe', 'oplacone')
+AND data_zamowienia < '2026-11-22 12:00:00'
+ORDER BY godziny_oczekiwania DESC;
+
+-- ZADANIE 37
+SELECT id_pracownika, imie, nazwisko,
+TIMESTAMPDIFF(YEAR, data_zatrudnienia, '2026-11-23') AS lata,
+MOD(TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23'), 12) AS dodatkowe_miesiace
+FROM pracownicy
+ORDER BY TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23') DESC;
+
+-- ZADANIE 38
+SELECT imie, nazwisko,
+DAY(data_urodzenia) AS dzien_urodzin,
+YEAR(data_urodzenia) AS rok_urodzenia
+FROM klienci
+WHERE MONTH(data_urodzenia) = 11
+ORDER BY dzien_urodzin;
+
+-- ZADANIE 39
+SELECT MONTH(data_zamowienia) AS miesiac, 
+COUNT(*) AS liczba_zamowien 
+FROM zamowienia 
+WHERE data_zamowienia >= '2025-01-01' AND data_zamowienia < '2026-01-01' 
+GROUP BY MONTH(data_zamowienia) ORDER BY data_zamowienia ASC;
+
+-- ZADANIE 40
+SELECT COUNT(*) AS liczba_produktow,
+MIN(cena_netto) AS najnizsza_cena,
+MAX(cena_netto) AS najwyzsza_cena,
+ROUND(AVG(cena_netto), 2) AS srednia_cena,
+SUM(stan_magazynowy) AS laczny_stan_magazynowy
+FROM produkty;
+
+-- ZADANIE 41
+SELECT miasto, COUNT(*) AS liczba_klientow
+FROM klienci
+GROUP BY miasto
+HAVING COUNT(*) >= 20
+ORDER BY liczba_klientow DESC;
